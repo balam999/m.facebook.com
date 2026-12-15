@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — White Theme & Red Buttons</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #111827;
+      padding: 20px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 20px; font-size: 24px; color: #b91c1c; }
+    h2 { margin-top: 0; font-size: 18px; color: #111827; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .stat-title { font-size: 13px; color: #6b7280; }
+    .stat-val { font-size: 22px; font-weight: 700; margin-top: 6px; color: #b91c1c; }
+    label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    input:focus { outline: none; border-color: #dc2626; }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      background: #dc2626;
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+    button:hover { background: #b91c1c; }
+    .btn-dark-red { background: #991b1b; color: #ffffff; }
+    .btn-dark-red:hover { background: #7f1d1d; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: #4b5563; font-weight: 700; background: #fef2f2; }
+    code {
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .pending { background: #fee2e2; color: #991b1b; }
+    .approved { background: #dcfce7; color: #166534; }
+    .rejected { background: #f3f4f6; color: #374151; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .notice { color: #b91c1c; font-weight: 600; font-size: 13px; margin-left: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Firebase Admin Panel</h1>
+
+  <div class="grid">
+    <div class="card"><div class="stat-title">Total Users</div><div class="stat-val" id="statUsers">0</div></div>
+    <div class="card"><div class="stat-title">Pending Submissions</div><div class="stat-val" id="statPendingSub">0</div></div>
+    <div class="card"><div class="stat-title">Pending Withdrawals</div><div class="stat-val" id="statPendingWd">0</div></div>
+  </div>
+
+  <!-- Rate & Refer Settings -->
+  <div class="card">
+    <h2>রেফার ও কাজের রেট সেটিংস</h2>
+    <div class="row">
+      <div><label>Refer Bonus (টাকা)</label><input type="number" id="referBonus" value="10" step="0.5"></div>
+      <div><label>Gmail Rate (টাকা)</label><input type="number" id="gmailRate" value="15" step="0.5"></div>
+      <div><label>Old Gmail Rate (টাকা)</label><input type="number" id="oldGmailRate" value="25" step="0.5"></div>
+      <div><label>Facebook ID Rate (টাকা)</label><input type="number" id="fbRate" value="20" step="0.5"></div>
+      <div><label>Min Withdraw (টাকা)</label><input type="number" id="minWithdraw" value="50" step="1"></div>
+      <div><label>Support (@username)</label><input type="text" id="supportUsername" value="@admin"></div>
+    </div>
+    <button onclick="saveSettings()">সেটিংস সেভ করুন</button>
+    <span class="notice" id="settingsMsg"></span>
+  </div>
+
+  <!-- Gmail Presets (First Name, Last Name, Gmail Name, Password) -->
+  <div class="card">
+    <h2>Gmail তৈরি/সেলের জন্য First Name, Last Name, Gmail Name ও Password অ্যাড করুন</h2>
+    <div class="row">
+      <div><label>First Name</label><input type="text" id="gmFirst" placeholder="যেমন: Tanvir"></div>
+      <div><label>Last Name</label><input type="text" id="gmLast" placeholder="যেমন: Ahmed"></div>
+      <div><label>Gmail Name / Address</label><input type="text" id="gmName" placeholder="যেমন: tanvir.ahmed2026@gmail.com"></div>
+      <div><label>Password</label><input type="text" id="gmPass" placeholder="যেমন: GmPass@123"></div>
+      <div><button style="width:100%; margin-bottom:12px;" onclick="addGmailPreset()">Gmail লিস্টে যুক্ত করুন</button></div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>First Name</th><th>Last Name</th><th>Gmail Name</th><th>Password</th><th>Action</th></tr>
+        </thead>
+        <tbody id="gmailPresetsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Facebook Presets (First Name, Last Name, Password) -->
+  <div class="card">
+    <h2>Facebook ID-এর জন্য First Name, Last Name ও Password অ্যাড করুন</h2>
+    <div class="row">
+      <div><label>First Name</label><input type="text" id="fbFirst" placeholder="যেমন: Rakib"></div>
+      <div><label>Last Name</label><input type="text" id="fbLast" placeholder="যেমন: Hasan"></div>
+      <div><label>Password</label><input type="text" id="fbPass" placeholder="যেমন: FbPass@1234"></div>
+      <div><button style="width:100%; margin-bottom:12px;" onclick="addFbPreset()">Facebook লিস্টে যুক্ত করুন</button></div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>First Name</th><th>Last Name</th><th>Password</th><th>Action</th></tr>
+        </thead>
+        <tbody id="fbPresetsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Submissions Approval -->
+  <div class="card">
+    <h2>Gmail / Old Gmail / Facebook ID সাবমিশন</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>User</th>
+            <th>Details & Password</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="submissionsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Withdrawals -->
+  <div class="card">
+    <h2>Withdraw Requests</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Method & Account</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="withdrawalsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, push, update, remove, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDUmIUrSLNh9pRw80NBdOeYZIbTBiXcmSk",
+    authDomain: "earning-app-76383.firebaseapp.com",
+    databaseURL: "https://earning-app-76383-default-rtdb.firebaseio.com",
+    projectId: "earning-app-76383",
+    storageBucket: "earning-app-76383.firebasestorage.app",
+    messagingSenderId: "451327583556",
+    appId: "1:451327583556:web:3488f0dfd4f46811156311",
+    measurementId: "G-4H9ZLJR9KW"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let latestSubmissions = {};
+  let latestWithdrawals = {};
+
+  onValue(ref(db, 'settings'), (snap) => {
+    const s = snap.val();
+    if (!s) return;
+    document.getElementById('referBonus').value = s.refer_bonus ?? 10;
+    document.getElementById('gmailRate').value = s.gmail_rate ?? 15;
+    document.getElementById('oldGmailRate').value = s.old_gmail_rate ?? 25;
+    document.getElementById('fbRate').value = s.fb_rate ?? 20;
+    document.getElementById('minWithdraw').value = s.min_withdraw ?? 50;
+    document.getElementById('supportUsername').value = s.support_username ?? '@admin';
+  });
+
+  window.saveSettings = async () => {
+    await set(ref(db, 'settings'), {
+      refer_bonus: Number(document.getElementById('referBonus').value) || 0,
+      gmail_rate: Number(document.getElementById('gmailRate').value) || 0,
+      old_gmail_rate: Number(document.getElementById('oldGmailRate').value) || 0,
+      fb_rate: Number(document.getElementById('fbRate').value) || 0,
+      min_withdraw: Number(document.getElementById('minWithdraw').value) || 0,
+      support_username: document.getElementById('supportUsername').value.trim() || '@admin'
+    });
+    const el = document.getElementById('settingsMsg');
+    el.textContent = 'সেটিংস সেভ হয়েছে!';
+    setTimeout(() => el.textContent = '', 2500);
+  };
+
+  // Gmail Presets
+  window.addGmailPreset = async () => {
+    const first_name = document.getElementById('gmFirst').value.trim();
+    const last_name = document.getElementById('gmLast').value.trim();
+    const gmail_name = document.getElementById('gmName').value.trim();
+    const password = document.getElementById('gmPass').value.trim();
+    if (!first_name || !last_name || !gmail_name || !password) {
+      return alert('First Name, Last Name, Gmail Name ও Password দিন');
+    }
+    await push(ref(db, 'gmail_presets'), { first_name, last_name, gmail_name, password });
+    document.getElementById('gmFirst').value = '';
+    document.getElementById('gmLast').value = '';
+    document.getElementById('gmName').value = '';
+    document.getElementById('gmPass').value = '';
+  };
+
+  window.deleteGmailPreset = async (id) => {
+    await remove(ref(db, `gmail_presets/${id}`));
+  };
+
+  onValue(ref(db, 'gmail_presets'), (snap) => {
+    const data = snap.val() || {};
+    const tbody = document.getElementById('gmailPresetsBody');
+    tbody.innerHTML = '';
+    Object.entries(data).forEach(([id, item]) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.first_name || ''}</td>
+          <td>${item.last_name || ''}</td>
+          <td><code>${item.gmail_name || ''}</code></td>
+          <td><code>${item.password || ''}</code></td>
+          <td><button class="btn-dark-red" onclick="deleteGmailPreset('${id}')">Delete</button></td>
+        </tr>`;
+    });
+  });
+
+  // FB Presets
+  window.addFbPreset = async () => {
+    const first_name = document.getElementById('fbFirst').value.trim();
+    const last_name = document.getElementById('fbLast').value.trim();
+    const password = document.getElementById('fbPass').value.trim();
+    if (!first_name || !last_name || !password) return alert('First Name, Last Name ও Password দিন');
+    await push(ref(db, 'fb_presets'), { first_name, last_name, password });
+    document.getElementById('fbFirst').value = '';
+    document.getElementById('fbLast').value = '';
+    document.getElementById('fbPass').value = '';
+  };
+
+  window.deleteFbPreset = async (id) => {
+    await remove(ref(db, `fb_presets/${id}`));
+  };
+
+  onValue(ref(db, 'fb_presets'), (snap) => {
+    const data = snap.val() || {};
+    const tbody = document.getElementById('fbPresetsBody');
+    tbody.innerHTML = '';
+    Object.entries(data).forEach(([id, item]) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.first_name || ''}</td>
+          <td>${item.last_name || ''}</td>
+          <td><code>${item.password || ''}</code></td>
+          <td><button class="btn-dark-red" onclick="deleteFbPreset('${id}')">Delete</button></td>
+        </tr>`;
+    });
+  });
+
+  onValue(ref(db, 'users'), (snap) => {
+    const u = snap.val() || {};
+    document.getElementById('statUsers').textContent = Object.keys(u).length;
+  });
+
+  onValue(ref(db, 'submissions'), (snap) => {
+    latestSubmissions = snap.val() || {};
+    const tbody = document.getElementById('submissionsBody');
+    tbody.innerHTML = '';
+    let pendingCount = 0;
+
+    Object.entries(latestSubmissions).reverse().forEach(([id, sub]) => {
+      if (sub.status === 'pending') pendingCount++;
+      let details = '';
+      if (sub.type === 'gmail' || sub.type === 'old_gmail') {
+        details = `Email: <code>${sub.email}</code><br>Old Pass: <code>${sub.old_password}</code><br>New Pass: <code>${sub.new_password}</code>`;
+      } else {
+        details = `Link: <code>${sub.fb_link}</code><br>Contact: <code>${sub.contact}</code><br>Pass: <code>${sub.password}</code>`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${sub.type}</b></td>
+          <td>${sub.user_name || ''}<br><small>${sub.user_id}</small></td>
+          <td>${details}</td>
+          <td><b>${sub.amount} টাকা</b></td>
+          <td><span class="badge ${sub.status}">${sub.status}</span></td>
+          <td class="actions">
+            ${sub.status === 'pending' ? `
+              <button onclick="approveSubmission('${id}')">Approve</button>
+              <button class="btn-dark-red" onclick="rejectSubmission('${id}')">Reject</button>
+            ` : '-'}
+          </td>
+        </tr>`;
+    });
+
+    document.getElementById('statPendingSub').textContent = pendingCount;
+  });
+
+  window.approveSubmission = async (id) => {
+    const sub = latestSubmissions[id];
+    if (!sub || sub.status !== 'pending') return;
+    const userSnap = await get(ref(db, `users/${sub.user_id}`));
+    const userData = userSnap.val() || { balance: 0 };
+    const newBal = Number(userData.balance || 0) + Number(sub.amount || 0);
+
+    await update(ref(db, `users/${sub.user_id}`), { balance: newBal });
+    await update(ref(db, `submissions/${id}`), { status: 'approved' });
+  };
+
+  window.rejectSubmission = async (id) => {
+    await update(ref(db, `submissions/${id}`), { status: 'rejected' });
+  };
+
+  onValue(ref(db, 'withdrawals'), (snap) => {
+    latestWithdrawals = snap.val() || {};
+    const tbody = document.getElementById('withdrawalsBody');
+    tbody.innerHTML = '';
+    let pendingWd = 0;
+
+    Object.entries(latestWithdrawals).reverse().forEach(([id, wd]) => {
+      if (wd.status === 'pending') pendingWd++;
+      tbody.innerHTML += `
+        <tr>
+          <td>${wd.user_name || ''}<br><small>${wd.user_id}</small></td>
+          <td><b>${wd.method}</b><br><code>${wd.account}</code></td>
+          <td><b>${wd.amount} টাকা</b></td>
+          <td><span class="badge ${wd.status}">${wd.status}</span></td>
+          <td class="actions">
+            ${wd.status === 'pending' ? `
+              <button onclick="approveWithdraw('${id}')">Approve</button>
+              <button class="btn-dark-red" onclick="rejectWithdraw('${id}')">Refund & Reject</button>
+            ` : '-'}
+          </td>
+        </tr>`;
+    });
+
+    document.getElementById('statPendingWd').textContent = pendingWd;
+  });
+
+  window.approveWithdraw = async (id) => {
+    await update(ref(db, `withdrawals/${id}`), { status: 'approved' });
+  };
+
+  window.rejectWithdraw = async (id) => {
+    const wd = latestWithdrawals[id];
+    if (!wd || wd.status !== 'pending') return;
+    const userSnap = await get(ref(db, `users/${wd.user_id}`));
+    const userData = userSnap.val() || { balance: 0 };
+    await update(ref(db, `users/${wd.user_id}`), {
+      balance: Number(userData.balance || 0) + Number(wd.amount || 0)
+    });
+    await update(ref(db, `withdrawals/${id}`), { status: 'rejected' });
+  };
+</script>
+</body>
+</html>
